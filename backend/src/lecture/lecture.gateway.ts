@@ -15,6 +15,11 @@ import {
   Student,
   StudentsCallback,
 } from '@project/shared/types';
+import {
+  AnswerPayload,
+  IceCandidatePayload,
+  OfferPayload,
+} from '@project/shared/webrtc';
 
 @WebSocketGateway({
   cors: {
@@ -92,5 +97,29 @@ export class LectureGateway {
     }));
 
     callback({ students: students });
+  }
+
+  @SubscribeMessage(EVENTS.LECTURE.OFFER)
+  handleOffer(client: TypedSocket, payload: OfferPayload) {
+    this.server.to(payload.to).emit(EVENTS.LECTURE.OFFER, {
+      from: client.id,
+      offer: payload.offer,
+    });
+  }
+
+  @SubscribeMessage(EVENTS.LECTURE.ANSWER)
+  handleAnswer(client: TypedSocket, payload: AnswerPayload) {
+    this.server.to(payload.to).emit(EVENTS.LECTURE.ANSWER, {
+      from: client.id,
+      answer: payload.answer,
+    });
+  }
+
+  @SubscribeMessage(EVENTS.LECTURE.ICE_CANDIDATE)
+  handleIceCandidate(client: TypedSocket, payload: IceCandidatePayload) {
+    this.server.to(payload.to).emit(EVENTS.LECTURE.ICE_CANDIDATE, {
+      from: client.id,
+      candidate: payload.candidate,
+    });
   }
 }
